@@ -5,6 +5,20 @@ streaming Medallion architecture, CDC/SCD, data contracts, and a GenAI layer
 (RAG, Text-to-SQL, Copilot, Incident Assistant). Built on Unity Catalog
 (`airline_ops`), Delta Lake, and PySpark.
 
+## Results (2 January 2027, Databricks Free Edition)
+
+- Ran the batch Bronze → Silver → Gold pipeline on the synthetic sample data:
+  720 flights, 25 cancelled, 377 arriving late.
+- Built a Databricks Genie Agent over the Gold tables. It matched hand-written
+  reference SQL on **10/10 benchmark questions**.
+
+![Gold layer totals after the pipeline run](docs/images/pipeline_gold_totals.png)
+
+![Genie Agent answering which airline had the lowest on-time percentage](docs/images/genie_agent_answer.png)
+
+The data is synthetic, so these figures say nothing about any real airline.
+
+
 ## Repository Structure
 
 ```
@@ -40,7 +54,7 @@ streaming Medallion architecture, CDC/SCD, data contracts, and a GenAI layer
 ├── scripts/                  # Data generation utilities
 ├── validation/               # SQL validation checks per layer
 ├── tests/                    # Unit tests
-└── docs/                     # Architecture documentation
+└── docs/                     # Architecture documentation and screenshots
 ```
 
 ## Unity Catalog Layout
@@ -87,12 +101,15 @@ from streaming.streaming_ingestion import start_streaming_ingestion
 start_streaming_ingestion(spark, checkpoint_base="/tmp/checkpoints")
 ```
 
+> The `genai/` modules in steps 5 and 6 are prototypes that have not been run
+> end to end. The Genie Agent in step 7 is the tested GenAI feature.
+
 ### 5. GenAI — Airline Copilot
 
 ```python
-from genai.airline_copilot import ask
+from genai.airline_copilot import copilot_ask
 
-response = ask(spark, "What were the top 5 most delayed routes last month?")
+response = copilot_ask(spark, "What were the top 5 most delayed routes last month?")
 print(response.answer)
 ```
 
@@ -121,15 +138,15 @@ See [`genie/README.md`](genie/README.md).
   (Type 1 / Type 2) processing.
 - **Structured Streaming** — real-time ingestion from simulated Kafka-style
   event sources with streaming Silver and Gold aggregations.
-- **Data Contracts** — YAML-based schema and quality contracts validated before
-  writes proceed.
-- **RAG Pipeline** — Vector Search over chunked airline documents with
+- **Data Contracts** — YAML-based schema and quality contracts with a validator
+  (`contract_validator.py`), not yet called by the batch pipeline.
+- **RAG Pipeline** (prototype) — Vector Search over chunked airline documents with
   LLM-generated answers.
-- **Text-to-SQL** — natural-language questions translated to validated SQL over
+- **Text-to-SQL** (prototype) — natural-language questions translated to validated SQL over
   Unity Catalog tables.
-- **Airline Copilot** — intent-routing assistant combining RAG, SQL, and direct
+- **Airline Copilot** (prototype) — intent-routing assistant combining RAG, SQL, and direct
   LLM capabilities.
-- **Incident Assistant** — automated root-cause analysis pulling audit logs,
+- **Incident Assistant** (prototype) — automated root-cause analysis pulling audit logs,
   delay metrics, and weather data.
 
 ## Pipeline Reliability
@@ -138,7 +155,8 @@ Shared helpers in `pipeline/databricks_pipeline_reliability.py`:
 
 - **Rollback** — captures Delta version before each write; restores on failure.
 - **Audit logging** — every run logs to `airline_ops.audit.pipeline_run_log`.
-- **Idempotency** — batch-id-based dedup prevents duplicate rows on rerun.
+- **Idempotency** — batch-id-based dedup prevents duplicate rows when the same batch is rerun. Reloading the same
+  data under a new batch id still duplicates rows in Silver.
 - **Schema evolution** — new source columns added via `ALTER TABLE ADD COLUMNS`.
 - **Rescued data** — malformed rows routed to `*_rejected` tables.
 
