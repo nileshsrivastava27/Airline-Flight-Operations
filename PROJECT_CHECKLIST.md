@@ -29,9 +29,11 @@
 - [x] Build Incident Root-Cause Assistant
 - [x] Reorganize repo into pipeline/, streaming/, genai/ structure
 - [x] Rewrite README with full project scope
+- [x] Write Genie Agent configuration and benchmark
 
 ## Pending
 
+- [ ] Run the Genie Agent in Databricks and record its benchmark score
 - [ ] Run Bronze ingestion in Databricks and validate row counts
 - [ ] Run and validate Silver and Gold layers in Databricks
 - [ ] Build quarantine and data quality logic

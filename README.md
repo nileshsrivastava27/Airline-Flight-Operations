@@ -29,6 +29,7 @@ streaming Medallion architecture, CDC/SCD, data contracts, and a GenAI layer
 │   ├── airline_copilot.py    # unified assistant (routes to RAG / SQL / LLM)
 │   └── incident_assistant.py # root-cause analysis from audit + Gold data
 │
+├── genie/                    # Genie Agent over Gold, with an accuracy benchmark
 ├── contracts/                # Data contract YAML specs (from feature/data_contracts)
 ├── simulator/                # Event generators (flights, weather, CDC)
 ├── bronze/                   # Notebook-ready Bronze examples
@@ -105,8 +106,15 @@ print(report.summary)
 print(report.root_causes)
 ```
 
+### 7. Genie Agent (low-code, natural-language analytics)
+
+Run `genie/01_run_pipeline_notebook`, then `genie/02_genie_agent_notebook`.
+See [`genie/README.md`](genie/README.md).
+
 ## Key Features
 
+- **Genie Agent** — plain-English questions over Gold tables, with business
+  definitions, example queries, and a 10-question benchmark.
 - **Medallion Architecture** — Bronze → Silver → Gold with rollback, audit
   logging, idempotent reruns, rescued-data capture, and schema evolution.
 - **CDC & SCD** — Change Data Capture ingestion and Slowly Changing Dimension
