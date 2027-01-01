@@ -30,15 +30,15 @@
 - [x] Reorganize repo into pipeline/, streaming/, genai/ structure
 - [x] Rewrite README with full project scope
 - [x] Write Genie Agent configuration and benchmark
+- [x] Run the Genie Agent in Databricks and record its benchmark score
+- [x] Run Bronze ingestion in Databricks and validate row counts
+- [x] Run and validate Silver and Gold layers in Databricks
+- [x] Capture project screenshots and proof for resume/GitHub
 
 ## Pending
 
-- [ ] Run the Genie Agent in Databricks and record its benchmark score
-- [ ] Run Bronze ingestion in Databricks and validate row counts
-- [ ] Run and validate Silver and Gold layers in Databricks
 - [ ] Build quarantine and data quality logic
 - [ ] Add row-count and data-quality gate checks between layers
 - [ ] Create Databricks workflow design
 - [ ] Create Power BI dashboard
-- [ ] Capture project screenshots and proof for resume/GitHub
 - [ ] Deploy on Databricks
